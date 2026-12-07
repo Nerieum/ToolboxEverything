@@ -20,7 +20,7 @@ Pillow==13.0.0
 # --- Téléchargement vidéo / audio (multi-sources) ---
 yt-dlp==2026.10.26
 yt-dlp-ejs==0.8.0
-filelock==4.2.9
+filelock==4.3.0
 
 # --- HTTP client (healthcheck Stirling PDF) ---
 requests==2.34.2
