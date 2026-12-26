@@ -7,7 +7,7 @@
 #   4. runtime      : image finale, zéro outil de build
 # =====================================================
 ARG TAILWIND_VERSION=4.3.5
-ARG DENO_VERSION=2.9.8
+ARG DENO_VERSION=2.9.10
 
 # -----------------------------------------------------
 # 1) Runtime JavaScript pour les challenges YouTube EJS

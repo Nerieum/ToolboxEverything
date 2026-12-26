@@ -7,7 +7,7 @@
 #        docker compose up -d --build
 #
 #   2) IMAGE GHCR (prod) :
-#        export TOOLBOX_IMAGE=ghcr.io/nerieum/toolboxeverything:2.1.1
+#        export TOOLBOX_IMAGE=ghcr.io/nerieum/toolboxeverything:2.1.2
 #        docker compose pull
 #        docker compose up -d
 #
@@ -91,7 +91,7 @@ services:
   #   dans l'image, sans copie persistante sur l'hôte.
   # ---------------------------------------------------------------
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:3.3.0
+    image: stirlingtools/stirling-pdf:3.6.3
     container_name: toolbox-stirling-pdf
     ports:
       - "${STIRLING_PORT:-8080}:8080"
@@ -120,6 +120,8 @@ services:
       - SYSTEM_GOOGLEVISIBILITY=false
       - SYSTEM_SHOWUPDATE=false
       - SHOW_SURVEY=false
+      # Stirling 3.4+ : bouton d'envoi de retours à l'éditeur, désactivé
+      - SYSTEM_ENABLEFEEDBACK=false
       - METRICS_ENABLED=false
       # Stirling 3.x : suivi local d'usage des outils (recommandations), désactivé
       - TOOLRECOMMENDATIONS_ENABLED=false
@@ -128,10 +130,11 @@ services:
       - STIRLING_TEMPFILES_DIRECTORY=/tmp/stirling-pdf
       - TMPDIR=/tmp/stirling-pdf
       - SYSTEM_TEMPFILEMANAGEMENT_BASETMPDIR=/tmp/stirling-pdf
-      - SYSTEM_TEMPFILEMANAGEMENT_LIBREOFFICEDIR=/tmp/stirling-pdf/libreoffice
       - SYSTEM_TEMPFILEMANAGEMENT_SYSTEMTEMPDIR=/tmp
-      - SYSTEM_TEMPFILEMANAGEMENT_MAXAGEHOURS=1
       - SYSTEM_TEMPFILEMANAGEMENT_CLEANUPINTERVALMINUTES=5
+      # Stirling 3.6+ : l'âge max n'est plus réglable, il vaut « plus long timeout + 30 min ».
+      # Seul ce timeout dépasse 30 min par défaut (60) : l'abaisser garde la purge à 1h.
+      - PROCESSEXECUTOR_TIMEOUTMINUTES_INSTALLAPPTIMEOUTMINUTES=30
       - SYSTEM_TEMPFILEMANAGEMENT_STARTUPCLEANUP=true
       - SYSTEM_TEMPFILEMANAGEMENT_CLEANUPSYSTEMTEMP=true
 
@@ -206,7 +209,7 @@ services:
   #   risque d'OOM, les clés expirées sont évincées automatiquement.
   # ---------------------------------------------------------------
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.2-alpine
     container_name: toolbox-redis
     command:
       - redis-server

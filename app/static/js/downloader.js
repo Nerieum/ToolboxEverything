@@ -282,9 +282,11 @@
 
         showLoading(true);
         try {
-            const response = await fetch(
-                `/downloader/info?url=${encodeURIComponent(url)}`
-            );
+            const response = await fetch('/downloader/info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url }),
+            });
             updateQuotaFromResponse(response);
 
             const data = await response.json();

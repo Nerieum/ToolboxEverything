@@ -19,13 +19,13 @@ def test_index_renders(client):
     resp = client.get("/")
     assert resp.status_code == 200
     assert b"Toolbox" in resp.data
-    assert b"v2.1.1" in resp.data
+    assert b"v2.1.2" in resp.data
     assert b"Speedtest" in resp.data
     assert b"/speedtest/" in resp.data
 
 
 def test_version_file_is_release_source():
-    assert Path("VERSION").read_text(encoding="utf-8").strip() == "2.1.1"
+    assert Path("VERSION").read_text(encoding="utf-8").strip() == "2.1.2"
 
 
 def test_legal_pages_are_public_and_linked(client):
@@ -215,10 +215,16 @@ def test_essentials_redirect(client):
 
 
 def test_downloader_info_requires_url(client):
-    resp = client.get("/downloader/info")
+    resp = client.post("/downloader/info", json={})
     assert resp.status_code == 400
     data = resp.get_json()
     assert "error" in data
+
+
+def test_downloader_info_refuses_url_in_query_string(client):
+    """L'URL analysée ne doit pas finir dans les journaux d'accès (IP + vidéo)."""
+    resp = client.get("/downloader/info?url=https://youtu.be/dQw4w9WgXcQ")
+    assert resp.status_code == 405
 
 
 def test_downloader_download_requires_body(client):
@@ -299,4 +305,4 @@ def test_editorial_design_system_present(client):
     assert b"Pas de compte" in resp.data
     assert b"Pourquoi utiliser nos outils" not in resp.data
     assert b"js/shell.js" in resp.data
-    assert b"css/style.css?v=2.1.1-" in resp.data
+    assert b"css/style.css?v=2.1.2-" in resp.data

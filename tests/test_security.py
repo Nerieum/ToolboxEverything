@@ -184,7 +184,7 @@ class TestYtdlpUrlWhitelist:
         assert not _is_allowed_url(url), f"{url} ne devrait pas être autorisé"
 
     def test_api_returns_400_on_disallowed_host(self, client):
-        resp = client.get("/downloader/info?url=https://evil.example.com/vid")
+        resp = client.post("/downloader/info", json={"url": "https://evil.example.com/vid"})
         assert resp.status_code == 400
         data = resp.get_json()
         assert data and "YouTube" in data["error"]
@@ -213,7 +213,7 @@ class TestRateLimit:
         bad_url = "https://evil.example.com/vid"  # rejetée avant yt-dlp
         statuses: list[int] = []
         for _ in range(22):
-            statuses.append(client.get(f"/downloader/info?url={bad_url}").status_code)
+            statuses.append(client.post("/downloader/info", json={"url": bad_url}).status_code)
 
         assert (
             statuses[:20].count(400) == 20
@@ -223,7 +223,7 @@ class TestRateLimit:
     def test_ratelimit_response_is_json_for_api_routes(self, client):
         bad_url = "https://evil.example.com/vid"
         for _ in range(20):
-            client.get(f"/downloader/info?url={bad_url}")
-        resp = client.get(f"/downloader/info?url={bad_url}")
+            client.post("/downloader/info", json={"url": bad_url})
+        resp = client.post("/downloader/info", json={"url": bad_url})
         assert resp.status_code == 429
         assert resp.is_json, "Les erreurs sur routes API doivent être en JSON"

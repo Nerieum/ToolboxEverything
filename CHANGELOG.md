@@ -7,6 +7,36 @@ et ce projet adhère au [Versionnage Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [2.1.2] - 2026-12-26
+
+### Corrections
+
+- **Conversion vidéo** : le 1080p et la 4K vers MP4 échouaient par manque de
+  mémoire. FFmpeg est limité à 2 threads et garde moins d'images en mémoire.
+  Un fichier trop lourd pour l'instance n'est plus annoncé comme « corrompu ».
+- **Images** : le plafond de 50 Mpx est réellement appliqué (Pillow laissait
+  passer jusqu'à 100 Mpx, de quoi faire tomber un worker).
+- **Confidentialité** : `/downloader/info` passe de `GET` à `POST`. L'URL analysée
+  n'apparaît plus dans les journaux d'accès. Rupture pour un script qui
+  appellerait cette route en `GET`.
+
+### Dépendances
+
+- **Stirling PDF 3.3.0 -> 3.6.3**. LibreOffice est remplacé par le convertisseur
+  intégré (image de 3,5 Go à 2 Go). Ruptures amont : plus de sortie
+  `.doc`, plus d'entrée `.wpd`, `.wps`, `.hwp`, `.xps`, ni de PostScript/EPS.
+- Configuration Stirling adaptée : bouton de retours vers l'éditeur coupé
+  (`SYSTEM_ENABLEFEEDBACK=false`), purge des fichiers temporaires maintenue à
+  1 h malgré la disparition du réglage `MAXAGEHOURS`, variable LibreOffice retirée.
+- **yt-dlp 2026.10.26 -> 2026.12.12**, `yt-dlp-ejs` 0.8.0 -> 0.9.0,
+  Deno 2.9.8 -> 2.9.10.
+- gunicorn 26.2.0 -> 27.0.1, redis-py 8.1.0 -> 8.2.1, filelock 4.2.9 -> 4.7.0,
+  python-dotenv 1.2.5, certifi 2026.11.20, urllib3 2.8.1.
+- Image Redis 8.10.3 -> 8.12.2.
+- Outils de dev : black 26.12.0, ruff 0.17.8.
+
+---
+
 ## [2.1.1] - 2026-11-06
 
 ### Dépendances
