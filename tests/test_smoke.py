@@ -19,13 +19,13 @@ def test_index_renders(client):
     resp = client.get("/")
     assert resp.status_code == 200
     assert b"Toolbox" in resp.data
-    assert b"v2.1.2" in resp.data
+    assert b"v2.1.3" in resp.data
     assert b"Speedtest" in resp.data
     assert b"/speedtest/" in resp.data
 
 
 def test_version_file_is_release_source():
-    assert Path("VERSION").read_text(encoding="utf-8").strip() == "2.1.2"
+    assert Path("VERSION").read_text(encoding="utf-8").strip() == "2.1.3"
 
 
 def test_legal_pages_are_public_and_linked(client):
@@ -305,4 +305,4 @@ def test_editorial_design_system_present(client):
     assert b"Pas de compte" in resp.data
     assert b"Pourquoi utiliser nos outils" not in resp.data
     assert b"js/shell.js" in resp.data
-    assert b"css/style.css?v=2.1.2-" in resp.data
+    assert b"css/style.css?v=2.1.3-" in resp.data

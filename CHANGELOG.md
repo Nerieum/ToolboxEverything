@@ -7,6 +7,16 @@ et ce projet adhère au [Versionnage Sémantique](https://semver.org/lang/fr/).
 
 ---
 
+## [2.1.3] - 2026-12-26
+
+### Documentation
+
+- README : nouvelle section « Limites connues » (tailles, durées, requêtes,
+  mémoire nécessaire par type de conversion vidéo).
+- README : quota de `/media/convert` corrigé (30/min, et non 10).
+
+---
+
 ## [2.1.2] - 2026-12-26
 
 ### Corrections

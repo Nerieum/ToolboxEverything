@@ -7,7 +7,7 @@
 #        docker compose up -d --build
 #
 #   2) IMAGE GHCR (prod) :
-#        export TOOLBOX_IMAGE=ghcr.io/nerieum/toolboxeverything:2.1.2
+#        export TOOLBOX_IMAGE=ghcr.io/nerieum/toolboxeverything:2.1.3
 #        docker compose pull
 #        docker compose up -d
 #
