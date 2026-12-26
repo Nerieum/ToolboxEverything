@@ -190,8 +190,11 @@ def configure_pillow_limits(max_pixels: int | None = 50_000_000) -> None:
     """Plafonne la taille d'image décompressée par Pillow (anti-zip-bomb).
 
     Sans limite, une image 50000×50000 peut allouer 10 GB de RAM.
-    `max_pixels=None` restaure le défaut Pillow (~89 Mpx).
+    `max_pixels=None` désactive le contrôle.
+
+    Pillow ne refuse une image qu'au-delà de deux fois `MAX_IMAGE_PIXELS` (en
+    dessous, simple avertissement) : on lui donne donc la moitié du plafond.
     """
     from PIL import Image
 
-    Image.MAX_IMAGE_PIXELS = max_pixels
+    Image.MAX_IMAGE_PIXELS = None if max_pixels is None else max_pixels // 2

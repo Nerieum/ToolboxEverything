@@ -5,12 +5,12 @@
 # --- Flask core ---
 Flask==3.1.3
 Werkzeug==3.1.9
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 Flask-Compress==1.26
 
 # --- Rate limiting (protection DoS sur endpoints serveur) ---
 Flask-Limiter==4.1.1
-redis==8.1.0
+redis==8.2.1
 
 # --- Médias / images ---
 Pillow==13.0.0
@@ -18,18 +18,18 @@ Pillow==13.0.0
 # pas besoin du wrapper `ffmpeg-python`.
 
 # --- Téléchargement vidéo / audio (multi-sources) ---
-yt-dlp==2026.10.26
-yt-dlp-ejs==0.8.0
-filelock==4.2.9
+yt-dlp==2026.12.12
+yt-dlp-ejs==0.9.0
+filelock==4.7.0
 
 # --- HTTP client (healthcheck Stirling PDF) ---
 requests==2.34.2
 
 # --- Serveur WSGI prod + compression ---
-gunicorn==26.2.0
+gunicorn==27.0.1
 brotli==1.2.1
 
 # --- TLS / HTTP pinning (transitifs explicites pour la sécurité) ---
-# certifi >= 2026.10.19 est exigé par yt-dlp 2026.10.26.
-certifi>=2026.10.23
-urllib3>=2.8.0
+# certifi >= 2026.10.19 est exigé par yt-dlp 2026.12.12.
+certifi>=2026.11.20
+urllib3>=2.8.1

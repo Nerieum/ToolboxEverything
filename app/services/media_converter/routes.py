@@ -40,6 +40,11 @@ media_bp = Blueprint("media", __name__)
 # Timeouts FFmpeg (secondes) — plafonnent la durée d'une conversion.
 VIDEO_TIMEOUT_SECONDS = 300
 AUDIO_TIMEOUT_SECONDS = 120
+# Par défaut FFmpeg ouvre un thread par coeur de l'hôte, sans tenir compte des
+# limites du conteneur : la mémoire explose dès le 1080p.
+VIDEO_THREADS = "2"
+# Code retour d'un FFmpeg abattu par le noyau (SIGKILL, absent de `signal` sous Windows).
+KILLED_RETURN_CODE = -9
 SPOOLED_ZIP_MEMORY_LIMIT = 16 * 1024 * 1024
 
 PIL_IMAGE_FORMATS: dict[str, tuple[str, str]] = {
@@ -121,7 +126,8 @@ def process_image(img: Image.Image, output_format: str, quality: int = 85) -> io
     try:
         if not animated:
             # Applique l'orientation EXIF (photos de téléphone tournées).
-            img = ImageOps.exif_transpose(img)
+            # Sur place : une copie doublerait la mémoire des grandes images.
+            ImageOps.exif_transpose(img, in_place=True)
 
         save_kwargs: dict = {"format": output_format, "optimize": True}
 
@@ -186,6 +192,12 @@ def _run_ffmpeg(command: list[str], timeout: int, label: str) -> None:
             f"La conversion a pris trop de temps (limite : {minutes} minutes)."
         ) from None
     except subprocess.CalledProcessError as exc:
+        if exc.returncode == KILLED_RETURN_CODE:
+            current_app.logger.error("FFmpeg tué, mémoire insuffisante (%s)", label)
+            raise ConversionError(
+                "Ce fichier est trop lourd à convertir sur cette instance. "
+                "Essayez une résolution plus basse."
+            ) from exc
         # stderr complet dans les logs ; message générique côté client.
         current_app.logger.error("Erreur FFmpeg (%s): %s", label, exc.stderr)
         raise ConversionError(
@@ -196,7 +208,9 @@ def _run_ffmpeg(command: list[str], timeout: int, label: str) -> None:
 
 def process_video(input_path: str, output_path: str, quality: int = 85) -> str:
     """Conversion vidéo avec FFmpeg. `quality` ∈ [0, 100]."""
-    command = [_ffmpeg_path(), "-i", input_path, "-y"]
+    threads = ["-threads", VIDEO_THREADS]
+    # Avant `-i` l'option borne le décodeur, après elle borne l'encodeur.
+    command = [_ffmpeg_path(), *threads, "-i", input_path, "-y", *threads]
 
     output_format = os.path.splitext(output_path)[1][1:]
     if output_format == "mp4":
@@ -206,7 +220,12 @@ def process_video(input_path: str, output_path: str, quality: int = 85) -> str:
                 "-c:v",
                 "libx264",
                 "-preset",
-                "medium",
+                "veryfast",
+                # Moins d'images gardées en mémoire : 1 Go -> 0,7 Go en 4K.
+                "-bf",
+                "0",
+                "-rc-lookahead",
+                "5",
                 "-crf",
                 str(crf),
                 "-c:a",
@@ -233,6 +252,9 @@ def process_video(input_path: str, output_path: str, quality: int = 85) -> str:
                 "good",
                 "-cpu-used",
                 "1",
+                # Même raison que pour le MP4 : 420 Mo -> 310 Mo en 1080p.
+                "-lag-in-frames",
+                "0",
             ]
         )
 

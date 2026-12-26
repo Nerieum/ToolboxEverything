@@ -218,11 +218,14 @@ def index():
     return render_template("downloader.html")
 
 
-@downloader_bp.route("/info", methods=["GET"])
+@downloader_bp.route("/info", methods=["POST"])
 @json_endpoint
 @limiter.limit("20 per minute")
 def get_video_info():
-    url = request.args.get("url", "").strip()
+    # POST et non GET : l'URL dans la query string finirait dans les journaux
+    # d'accès, à côté de l'adresse IP.
+    data = request.get_json(silent=True) or {}
+    url = (data.get("url") or "").strip()
     if not url:
         return jsonify({"error": "Paramètre 'url' manquant"}), 400
     if not _is_allowed_url(url):
